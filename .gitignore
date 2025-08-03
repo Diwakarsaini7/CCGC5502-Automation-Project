@@ -1,0 +1,19 @@
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+*.tfvars
+terraform.tfstate.d/
+
+# SSH Keys  
+ssh_private_key.pem
+user100_private_key
+*.pem
+
+# Ansible
+*.retry
+.ansible/
+
+# System files
+.DS_Store
+*.log
