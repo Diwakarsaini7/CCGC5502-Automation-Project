@@ -1,0 +1,42 @@
+# tasks file for user-3943
+- name: Create cloudadmins group
+  group:
+    name: cloudadmins
+    state: present
+  become: yes
+
+- name: Create users
+  user:
+    name: "{{ item }}"
+    groups: 
+      - cloudadmins
+      - sudo
+    state: present
+    create_home: yes
+    shell: /bin/bash
+  become: yes
+  loop:
+    - user100
+    - user200
+    - user300
+
+- name: Generate SSH keys for users
+  user:
+    name: "{{ item }}"
+    generate_ssh_key: yes
+    ssh_key_bits: 2048
+    ssh_key_file: .ssh/id_rsa
+    ssh_key_passphrase: ""
+  become: yes
+  loop:
+    - user100
+    - user200
+    - user300
+
+- name: Fetch user100 private key
+  fetch:
+    src: /home/user100/.ssh/id_rsa
+    dest: ./user100_private_key
+    flat: yes
+  become: yes
+  when: inventory_hostname == groups['linux_vms'][0]

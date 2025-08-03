@@ -1,0 +1,11 @@
+---
+# tasks file for profile-3943
+- name: Append lines to /etc/profile
+  blockinfile:
+    path: /etc/profile
+    block: |
+      #Test block added by Ansible......n01743943
+      export TMOUT=1500
+    marker: "# {mark} ANSIBLE MANAGED BLOCK"
+    backup: yes
+  become: yes

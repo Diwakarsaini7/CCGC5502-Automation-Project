@@ -1,0 +1,11 @@
+---
+- name: Configure Linux VMs for CCGC 5502 Project
+  hosts: linux_vms
+  become: yes
+  gather_facts: yes
+
+  roles:
+    - profile-3943
+    - user-3943
+    - datadisk-3943
+    - webserver-3943

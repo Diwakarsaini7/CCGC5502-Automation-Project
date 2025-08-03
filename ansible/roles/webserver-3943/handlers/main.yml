@@ -1,0 +1,12 @@
+# handlers file for webserver-3943
+- name: start apache
+  systemd:
+    name: apache2
+    state: started
+  become: yes
+
+- name: restart apache
+  systemd:
+    name: apache2
+    state: restarted
+  become: yes

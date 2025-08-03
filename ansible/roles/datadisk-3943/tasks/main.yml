@@ -1,0 +1,75 @@
+---
+# tasks file for datadisk-3943
+- name: Install parted package
+  package:
+    name: parted
+    state: present
+  become: yes
+
+- name: Create first partition (4GB, XFS)
+  parted:
+    device: /dev/sdc
+    number: 1
+    part_start: 0%
+    part_end: 40%
+    state: present
+  become: yes
+
+- name: Create second partition (5GB, EXT4)
+  parted:
+    device: /dev/sdc
+    number: 2
+    part_start: 40%
+    part_end: 100%
+    state: present
+  become: yes
+
+- name: Format first partition with XFS
+  filesystem:
+    fstype: xfs
+    dev: /dev/sdc1
+  become: yes
+
+- name: Format second partition with EXT4
+  filesystem:
+    fstype: ext4
+    dev: /dev/sdc2
+  become: yes
+
+- name: Create mount points
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  become: yes
+  loop:
+    - /part1
+    - /part2
+
+- name: Mount first partition
+  mount:
+    path: /part1
+    src: /dev/sdc1
+    fstype: xfs
+    state: mounted
+  become: yes
+
+- name: Mount second partition
+  mount:
+    path: /part2
+    src: /dev/sdc2
+    fstype: ext4
+    state: mounted
+  become: yes
+
+- name: Add to fstab for persistence
+  mount:
+    path: "{{ item.path }}"
+    src: "{{ item.src }}"
+    fstype: "{{ item.fstype }}"
+    opts: defaults
+    state: present
+  become: yes
+  loop:
+    - { path: "/part1", src: "/dev/sdc1", fstype: "xfs" }
+    - { path: "/part2", src: "/dev/sdc2", fstype: "ext4" }

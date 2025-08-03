@@ -1,0 +1,21 @@
+# tasks file for webserver-3943
+- name: Install Apache web server
+  package:
+    name: apache2
+    state: present
+  become: yes
+  notify: start apache
+
+- name: Create HTML content with VM hostname
+  copy:
+    content: "{{ inventory_hostname }}"
+    dest: /var/www/html/index.html
+    mode: '0444'
+  become: yes
+  notify: restart apache
+
+- name: Enable Apache service
+  systemd:
+    name: apache2
+    enabled: yes
+  become: yes
